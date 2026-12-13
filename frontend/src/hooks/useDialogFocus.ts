@@ -22,7 +22,10 @@ function focusableElements(dialog: HTMLElement): HTMLElement[] {
   )
 }
 
-export function useDialogFocus(isOpen: boolean) {
+export function useDialogFocus(
+  isOpen: boolean,
+  initialFocus: 'first' | 'dialog' = 'first'
+) {
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -32,7 +35,10 @@ export function useDialogFocus(isOpen: boolean) {
     activeDialogs.push(dialog)
 
     const focusFirst = () => (focusableElements(dialog)[0] ?? dialog).focus()
-    if (topDialog() === dialog) focusFirst()
+    if (topDialog() === dialog) {
+      if (initialFocus === 'dialog') dialog.focus()
+      else focusFirst()
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || topDialog() !== dialog) return
@@ -40,6 +46,7 @@ export function useDialogFocus(isOpen: boolean) {
       const first = elements[0] ?? dialog
       const last = elements.at(-1) ?? dialog
       if (
+        document.activeElement === dialog ||
         !dialog.contains(document.activeElement) ||
         (event.shiftKey && document.activeElement === first) ||
         (!event.shiftKey && document.activeElement === last)
@@ -78,7 +85,7 @@ export function useDialogFocus(isOpen: boolean) {
         ;(focusableElements(remainingDialog)[0] ?? remainingDialog).focus()
       }
     }
-  }, [isOpen])
+  }, [isOpen, initialFocus])
 
   return dialogRef
 }

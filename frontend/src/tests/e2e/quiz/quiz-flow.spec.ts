@@ -93,7 +93,15 @@ test.describe('Quiz Flow', () => {
       page.getByText(/what is the main topic of the text/i)
     ).toBeVisible({ timeout: 10000 })
 
-    await page.getByText('Science').click()
+    const dialog = page.getByRole('dialog', { name: 'Reading quiz' })
+    await expect(dialog).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(
+      dialog.getByRole('button', { name: 'Technology' })
+    ).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('button', { name: 'Science' })).toBeFocused()
+    await page.keyboard.press('Enter')
 
     await expect(
       page.getByRole('button', { name: /next question/i })
@@ -237,12 +245,14 @@ test.describe('Quiz Flow', () => {
     })
   }
 
-  for (const viewport of [
+  for (const { width, height, openAtSize = false } of [
     { width: 390, height: 844 },
     { width: 844, height: 390 },
     { width: 320, height: 240 },
+    { width: 320, height: 240, openAtSize: true },
   ]) {
-    test(`long quiz content remains reachable at ${viewport.width}x${viewport.height}`, async ({
+    const viewport = { width, height }
+    test(`long quiz content remains reachable at ${width}x${height}${openAtSize ? ' on open' : ''}`, async ({
       page,
     }) => {
       const longQuiz = {
@@ -285,12 +295,18 @@ test.describe('Quiz Flow', () => {
       await mockRandomText(page, { ...textWithQuiz, quiz: longQuiz })
       await page.goto('/rsvp')
       await page.getByRole('button', { name: 'Play', exact: true }).click()
-      await page
-        .getByRole('button', { name: 'Start Quiz', exact: true })
-        .click()
+      const start = page.getByRole('button', {
+        name: 'Start Quiz',
+        exact: true,
+      })
+      if (openAtSize) {
+        await expect(start).toBeVisible()
+        await page.setViewportSize(viewport)
+      }
+      await start.click()
       const dialog = page.getByRole('dialog', { name: 'Reading quiz' })
       await expect(dialog).toBeVisible()
-      await page.setViewportSize(viewport)
+      if (!openAtSize) await page.setViewportSize(viewport)
 
       await expect
         .poll(async () => {
@@ -302,9 +318,10 @@ test.describe('Quiz Flow', () => {
           )
         })
         .toBe(true)
-      await expect(dialog.getByRole('heading').first()).toBeInViewport()
 
       for (let index = 0; index < 5; index++) {
+        await expect(dialog).toBeFocused()
+        await expect(dialog.getByRole('heading').first()).toBeInViewport()
         await dialog
           .getByRole('button', { name: /^Synthetic answer 1:/ })
           .click()

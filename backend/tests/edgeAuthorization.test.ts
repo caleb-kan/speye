@@ -107,7 +107,10 @@ describe('leaderboard authorization and request boundaries', () => {
             data: Array.isArray(result.data)
               ? result.data
                   .toSorted((left, right) => {
-                    if (!filters.some((filter) => filter[0] === 'order'))
+                    if (
+                      !('start_time' in left && 'start_time' in right) ||
+                      !filters.some((filter) => filter[0] === 'order')
+                    )
                       return 0
                     return (
                       String(left.start_time ?? '~').localeCompare(

@@ -113,7 +113,11 @@ export function QuizModal({
   const finalScore = Math.round((correctAnswersCount / questions.length) * 100)
 
   return (
-    <QuizOverlay isOpen={isOpen} onClose={onClose}>
+    <QuizOverlay
+      isOpen={isOpen}
+      step={isFinished ? 'results' : currentIndex}
+      onClose={onClose}
+    >
       {isFinished ? (
         <div className="animate-in fade-in zoom-in-95 duration-500">
           <QuizResults

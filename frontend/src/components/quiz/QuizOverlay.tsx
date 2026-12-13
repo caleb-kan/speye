@@ -1,16 +1,22 @@
 import { createPortal } from 'react-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { OVERLAY_EXIT_ANIMATION_MS, Z_INDEX } from '../../constants/ui'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 type QuizOverlayProps = {
   isOpen: boolean
+  step: number | 'results'
   onClose: () => void
   children: React.ReactNode
 }
 
-export function QuizOverlay({ isOpen, onClose, children }: QuizOverlayProps) {
+export function QuizOverlay({
+  isOpen,
+  step,
+  onClose,
+  children,
+}: QuizOverlayProps) {
   const modalRoot = document.getElementById('modal-root')
 
   const [isMounted, setIsMounted] = useState(false)
@@ -47,7 +53,14 @@ export function QuizOverlay({ isOpen, onClose, children }: QuizOverlayProps) {
   }, [isOpen])
 
   useEscapeKey(onClose, isOpen)
-  const dialogRef = useDialogFocus(isOpen && isMounted && !!modalRoot)
+  const dialogRef = useDialogFocus(isOpen && isMounted && !!modalRoot, 'dialog')
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!isOpen || !dialog) return
+    dialog.scrollTop = 0
+    dialog.focus()
+  }, [dialogRef, isOpen, step])
 
   if (!isMounted || !modalRoot) return null
 

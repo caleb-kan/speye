@@ -40,6 +40,8 @@ jobs:
           npm audit --audit-level=moderate
           npm audit --prefix frontend --audit-level=moderate
           npm audit --prefix backend --audit-level=moderate
+      - name: Type-check backend modules and tests
+        run: npm run typecheck --prefix backend
       - name: Lint
         run: npm run lint
       - name: Format check

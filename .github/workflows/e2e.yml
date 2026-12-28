@@ -17,9 +17,6 @@ jobs:
   e2e:
     name: Playwright e2e
     runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.2-jammy
-      options: --user 1001
     env:
       VITE_SUPABASE_URL: http://localhost:54321
       VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: test-anon-key
@@ -36,6 +33,9 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix frontend
       - run: npm ci --prefix backend
+      - name: Install matching Playwright browsers
+        working-directory: frontend
+        run: ./node_modules/.bin/playwright install --with-deps
       - name: Run Playwright tests
         run: npm run test:e2e --prefix frontend
       - name: Test production PWA and offline account isolation
